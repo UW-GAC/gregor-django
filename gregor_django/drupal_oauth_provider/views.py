@@ -23,17 +23,17 @@ class CustomAdapter(OAuth2Adapter):
     api_url = provider_settings.get("API_URL")
 
     # Fetched programmatically, must be reachable from container
-    access_token_url = "{}/oauth/token".format(api_url)
-    profile_url = "{}/oauth/userinfo".format(api_url)
-    public_key_url = "{}/oauth/jwks".format(api_url)
+    access_token_url = f"{api_url}/oauth/token"
+    profile_url = f"{api_url}/oauth/userinfo"
+    public_key_url = f"{api_url}/oauth/jwks"
 
     # Accessed by the user browser, must be reachable by the host
-    authorize_url = "{}/oauth/authorize".format(api_url)
+    authorize_url = f"{api_url}/oauth/authorize"
 
     # debug_url is not currently in use. Left here as documenation of available
     # endpoint sometimes used with drupal oauth.
     # requires additional debug permissions for users
-    debug_url = "{}/oauth/debug?_format=json".format(api_url)
+    debug_url = f"{api_url}/oauth/debug?_format=json"
 
     def _get_public_key_jwk(self, headers):
         response = requests.get(self.public_key_url, headers=headers)
@@ -51,7 +51,7 @@ class CustomAdapter(OAuth2Adapter):
         public_key_jwk = self._get_public_key_jwk(headers)
         try:
             public_key = jwt.algorithms.RSAAlgorithm.from_jwk(json.dumps(public_key_jwk))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             logger.error(f"[get_public_key] failed to convert jwk to public key {e}")
         else:
             return public_key
@@ -66,7 +66,6 @@ class CustomAdapter(OAuth2Adapter):
         scopes = None
 
         try:
-            unverified_header = jwt.get_unverified_header(id_token.token)
             token_payload = jwt.decode(
                 id_token.token,
                 public_key,
@@ -77,29 +76,44 @@ class CustomAdapter(OAuth2Adapter):
         except jwt.PyJWTError as e:
             logger.error(f"Invalid id_token {e} {id_token.token}")
             raise OAuth2Error("Invalid id_token") from e
-        except Exception as e:
-            logger.error(f"Other exception parsing token {e} header {unverified_header} token {id_token}")
-            raise OAuth2Error("Error when decoding token {e}")
         else:
             scopes = token_payload.get("scope")
 
         return scopes
 
-    def complete_login(self, request, app, token, **kwargs):
-        headers = {"Authorization": "Bearer {0}".format(token.token)}
+    def get_roles_from_debug_endpoint(self, debug_extra_data):
+        # For unclear reasons the debug endpoint sometimes
+        # returns a list of strings and sometimes a dict of role ID to role machine name
+        # handle both situations
+        debug_roles = debug_extra_data.get("roles")
 
-        scopes_granted = self.get_scopes_from_token(token, headers)
-        managed_scope_status = self.get_provider().get_provider_managed_scope_status(scopes_granted)
+        if isinstance(debug_roles, dict):
+            return list(debug_roles.values())
+        return list(debug_roles or [])
+
+    def complete_login(self, request, app, token, **kwargs):
+        headers = {"Authorization": f"Bearer {token.token}"}
+
+        token_scopes_granted = self.get_scopes_from_token(token, headers)
 
         resp = requests.get(self.profile_url, headers=headers)
         resp.raise_for_status()
         extra_data = resp.json()
+        resp_debug = requests.get(self.debug_url, headers=headers)
+        resp_debug.raise_for_status()
+        debug_extra_data = resp_debug.json()
+
+        debug_roles_granted = self.get_roles_from_debug_endpoint(debug_extra_data)
+
+        managed_scope_status = self.get_provider().get_provider_managed_scope_status(debug_roles_granted)
+
         logger.debug(
             f"[gregor_oauth_provider:complete_login] extra profile data {resp} "
-            f"ed: {extra_data} scopes granted {scopes_granted}"
+            f"ed: {extra_data} scopes granted {token_scopes_granted}"
             f" managed_scope_status {managed_scope_status}"
+            f" debug-endpoinnt roles: {debug_roles_granted}"
         )
-        extra_data["scopes_granted"] = scopes_granted
+        extra_data["scopes_granted"] = debug_roles_granted
         extra_data["managed_scope_status"] = managed_scope_status
         social_login = self.get_provider().sociallogin_from_response(request, extra_data)
 

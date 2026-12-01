@@ -18,8 +18,10 @@ build==1.0.3
     # via pip-tools
 cachetools==5.3.2
     # via google-auth
-certifi==2024.7.4
-    # via requests
+certifi==2026.10.23
+    # via
+    #   -r requirements/requirements.in
+    #   requests
 cffi==2.0.0
     # via
     #   argon2-cffi-bindings
@@ -28,13 +30,13 @@ charset-normalizer==3.3.2
     # via requests
 click==8.1.7
     # via pip-tools
-crispy-bootstrap5==2026.3
+crispy-bootstrap5==2026.9
     # via
     #   -r requirements/requirements.in
     #   django-anvil-consortium-manager
-cryptography==50.0.0
+cryptography==50.0.2
     # via -r requirements/requirements.in
-django==5.2.16
+django==5.2.18
     # via
     #   -r requirements/requirements.in
     #   crispy-bootstrap5
@@ -51,20 +53,20 @@ django==5.2.16
     #   django-picklefield
     #   django-simple-history
     #   django-tables2
-django-allauth==65.19.0
+django-allauth==65.21.1
     # via -r requirements/requirements.in
 django-anvil-consortium-manager @ git+https://github.com/UW-GAC/django-anvil-consortium-manager.git@v0.36.0
     # via -r requirements/requirements.in
 django-autocomplete-light==3.11.0
     # via django-anvil-consortium-manager
-django-constance==4.3.5
+django-constance==4.5.0
     # via -r requirements/requirements.in
 django-crispy-forms==2.7
     # via
     #   -r requirements/requirements.in
     #   crispy-bootstrap5
     #   django-anvil-consortium-manager
-django-dbbackup==5.3.0
+django-dbbackup==5.4.0
     # via -r requirements/requirements.in
 django-environ==0.14.0
     # via -r requirements/requirements.in
@@ -98,26 +100,26 @@ idna==3.15
     # via requests
 jsonapi-requests==0.8.0
     # via -r requirements/requirements.in
-mysqlclient==2.2.8
+mysqlclient==2.3.0
     # via -r requirements/requirements.in
 networkx==3.1
     # via django-anvil-consortium-manager
 numpy==2.3.5
     # via django-anvil-consortium-manager
-oauthlib==3.3.1
+oauthlib==4.0.1
     # via
     #   -r requirements/requirements.in
     #   requests-oauthlib
-packaging==26.0
+packaging==26.3
     # via
     #   build
     #   plotly
     #   wheel
-pip-tools==7.6.0
+pip-tools==7.6.2
     # via -r requirements/requirements.in
 plotly==5.19.0
     # via django-anvil-consortium-manager
-pyasn1==0.6.4
+pyasn1==0.6.5
     # via
     #   pyasn1-modules
     #   rsa
@@ -125,7 +127,7 @@ pyasn1-modules==0.4.2
     # via google-auth
 pycparser==2.21
     # via cffi
-pyjwt==2.13.0
+pyjwt==2.15.1
     # via -r requirements/requirements.in
 pyproject-hooks==1.0.0
     # via
@@ -147,7 +149,7 @@ rsa==4.9
     # via google-auth
 six==1.16.0
     # via google-auth
-sqlparse==0.5.4
+sqlparse==0.6.0
     # via django
 tablib==3.10.0
     # via -r requirements/requirements.in
@@ -155,7 +157,7 @@ tenacity==8.2.3
     # via
     #   jsonapi-requests
     #   plotly
-urllib3==2.7.0
+urllib3==2.8.0
     # via
     #   -r requirements/requirements.in
     #   requests
