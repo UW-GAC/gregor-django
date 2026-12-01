@@ -78,24 +78,43 @@ class CustomAdapter(OAuth2Adapter):
             raise OAuth2Error("Invalid id_token") from e
         else:
             scopes = token_payload.get("scope")
+            print(f"TOKEN PAYLOAD: {token_payload}")
 
         return scopes
+
+    def get_roles_from_debug_endpoint(self, debug_extra_data):
+
+        debug_roles = debug_extra_data.get("roles")
+        # For uknown reasons the debug endpoint sometimes
+        # returns a list of strings and sometimes a dict of role ID to role machine name
+        # handle both situations
+        if isinstance(debug_roles, dict):
+            return list(debug_roles.values())
+        return list(debug_roles or [])
 
     def complete_login(self, request, app, token, **kwargs):
         headers = {"Authorization": f"Bearer {token.token}"}
 
-        scopes_granted = self.get_scopes_from_token(token, headers)
-        managed_scope_status = self.get_provider().get_provider_managed_scope_status(scopes_granted)
+        token_scopes_granted = self.get_scopes_from_token(token, headers)
 
         resp = requests.get(self.profile_url, headers=headers)
         resp.raise_for_status()
         extra_data = resp.json()
+        resp_debug = requests.get(self.debug_url, headers=headers)
+        resp_debug.raise_for_status()
+        debug_extra_data = resp_debug.json()
+
+        debug_roles_granted = self.get_roles_from_debug_endpoint(debug_extra_data)
+
+        managed_scope_status = self.get_provider().get_provider_managed_scope_status(debug_roles_granted)
+
         logger.debug(
             f"[gregor_oauth_provider:complete_login] extra profile data {resp} "
-            f"ed: {extra_data} scopes granted {scopes_granted}"
+            f"ed: {extra_data} scopes granted {token_scopes_granted}"
             f" managed_scope_status {managed_scope_status}"
+            f" DEBUG roles: {debug_extra_data['roles']}"
         )
-        extra_data["scopes_granted"] = scopes_granted
+        extra_data["scopes_granted"] = debug_roles_granted
         extra_data["managed_scope_status"] = managed_scope_status
         social_login = self.get_provider().sociallogin_from_response(request, extra_data)
 
