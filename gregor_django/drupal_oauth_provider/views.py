@@ -78,16 +78,15 @@ class CustomAdapter(OAuth2Adapter):
             raise OAuth2Error("Invalid id_token") from e
         else:
             scopes = token_payload.get("scope")
-            print(f"TOKEN PAYLOAD: {token_payload}")
 
         return scopes
 
     def get_roles_from_debug_endpoint(self, debug_extra_data):
-
-        debug_roles = debug_extra_data.get("roles")
-        # For uknown reasons the debug endpoint sometimes
+        # For unclear reasons the debug endpoint sometimes
         # returns a list of strings and sometimes a dict of role ID to role machine name
         # handle both situations
+        debug_roles = debug_extra_data.get("roles")
+
         if isinstance(debug_roles, dict):
             return list(debug_roles.values())
         return list(debug_roles or [])
@@ -112,7 +111,7 @@ class CustomAdapter(OAuth2Adapter):
             f"[gregor_oauth_provider:complete_login] extra profile data {resp} "
             f"ed: {extra_data} scopes granted {token_scopes_granted}"
             f" managed_scope_status {managed_scope_status}"
-            f" DEBUG roles: {debug_extra_data['roles']}"
+            f" debug-endpoinnt roles: {debug_roles_granted}"
         )
         extra_data["scopes_granted"] = debug_roles_granted
         extra_data["managed_scope_status"] = managed_scope_status
