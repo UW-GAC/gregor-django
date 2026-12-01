@@ -6,7 +6,7 @@
 #
 alabaster==1.0.0
     # via sphinx
-anyio==4.4.0
+anyio==4.14.2
     # via
     #   starlette
     #   watchfiles
@@ -15,9 +15,9 @@ asgiref==3.10.0
     #   -c requirements/requirements.txt
     #   -c requirements/test-requirements.txt
     #   django
-ast-serialize==0.6.0
+ast-serialize==0.13.0
     # via mypy
-astroid==3.1.0
+astroid==4.0.4
     # via pylint
 asttokens==2.4.1
     # via stack-data
@@ -25,7 +25,7 @@ babel==2.14.0
     # via sphinx
 backcall==0.2.0
     # via ipython
-certifi==2024.7.4
+certifi==2026.10.23
     # via
     #   -c requirements/requirements.txt
     #   -c requirements/test-requirements.txt
@@ -49,18 +49,18 @@ decorator==5.1.1
     #   ipython
 dill==0.3.8
     # via pylint
-distlib==0.3.8
+distlib==0.4.4
     # via virtualenv
-django==5.2.16
+django==5.2.18
     # via
     #   -c requirements/requirements.txt
     #   -c requirements/test-requirements.txt
     #   django-debug-toolbar
     #   django-stubs
     #   django-stubs-ext
-django-debug-toolbar==7.0.0
+django-debug-toolbar==8.0.0
     # via -r requirements/dev-requirements.in
-django-stubs==6.0.9
+django-stubs==6.1.2
     # via -r requirements/dev-requirements.in
 django-stubs-ext==6.0.2
     # via django-stubs
@@ -68,8 +68,10 @@ docutils==0.22.4
     # via sphinx
 executing==2.0.1
     # via stack-data
-filelock==3.20.3
-    # via virtualenv
+filelock==4.2.1
+    # via
+    #   python-discovery
+    #   virtualenv
 h11==0.16.0
     # via uvicorn
 identify==2.5.35
@@ -92,7 +94,7 @@ jedi==0.19.1
     # via ipython
 jinja2==3.1.6
     # via sphinx
-librt==0.13.0
+librt==0.16.0
     # via mypy
 markupsafe==2.1.5
     # via
@@ -102,17 +104,18 @@ matplotlib-inline==0.1.6
     # via ipython
 mccabe==0.7.0
     # via pylint
-mypy==2.3.0
+mypy==2.4.0
     # via -r requirements/dev-requirements.in
 mypy-extensions==1.0.0
     # via mypy
 nodeenv==1.8.0
     # via pre-commit
-packaging==26.0
+packaging==26.3
     # via
     #   -c requirements/requirements.txt
     #   -c requirements/test-requirements.txt
     #   sphinx
+    #   virtualenv
 parso==0.8.3
     # via jedi
 pathspec==1.0.4
@@ -121,11 +124,11 @@ pexpect==4.9.0
     # via ipython
 pickleshare==0.7.5
     # via ipython
-platformdirs==4.2.0
+platformdirs==4.14.5
     # via
     #   pylint
     #   virtualenv
-pre-commit==4.6.1
+pre-commit==4.7.0
     # via -r requirements/dev-requirements.in
 prompt-toolkit==3.0.43
     # via ipython
@@ -133,12 +136,12 @@ ptyprocess==0.7.0
     # via pexpect
 pure-eval==0.2.2
     # via stack-data
-pygments==2.20.0
+pygments==2.21.0
     # via
     #   -c requirements/test-requirements.txt
     #   ipython
     #   sphinx
-pylint==3.1.0
+pylint==4.0.9
     # via
     #   pylint-django
     #   pylint-plugin-utils
@@ -146,6 +149,8 @@ pylint-django==2.8.0
     # via -r requirements/dev-requirements.in
 pylint-plugin-utils==0.8.2
     # via pylint-django
+python-discovery==1.6.2
+    # via virtualenv
 pyyaml==6.0.1
     # via
     #   -c requirements/test-requirements.txt
@@ -157,18 +162,16 @@ requests==2.33.0
     #   sphinx
 roman-numerals==4.1.0
     # via sphinx
-ruff==0.16.2
+ruff==0.17.3
     # via -r requirements/dev-requirements.in
 six==1.16.0
     # via
     #   -c requirements/requirements.txt
     #   -c requirements/test-requirements.txt
     #   asttokens
-sniffio==1.3.1
-    # via anyio
 snowballstemmer==2.2.0
     # via sphinx
-sphinx==9.1.0
+sphinx==9.1.1
     # via
     #   -r requirements/dev-requirements.in
     #   sphinx-autobuild
@@ -186,7 +189,7 @@ sphinxcontrib-qthelp==2.0.0
     # via sphinx
 sphinxcontrib-serializinghtml==2.0.0
     # via sphinx
-sqlparse==0.5.4
+sqlparse==0.6.0
     # via
     #   -c requirements/requirements.txt
     #   -c requirements/test-requirements.txt
@@ -206,19 +209,19 @@ types-pyyaml==6.0.12.12
     # via django-stubs
 typing-extensions==4.16.0
     # via
-    #   -c requirements/test-requirements.txt
+    #   anyio
     #   django-stubs
     #   django-stubs-ext
     #   mypy
     #   starlette
-urllib3==2.7.0
+urllib3==2.8.0
     # via
     #   -c requirements/requirements.txt
     #   -c requirements/test-requirements.txt
     #   requests
 uvicorn==0.30.5
     # via sphinx-autobuild
-virtualenv==20.36.1
+virtualenv==21.14.13
     # via pre-commit
 watchfiles==0.22.0
     # via sphinx-autobuild
@@ -226,7 +229,7 @@ wcwidth==0.2.13
     # via prompt-toolkit
 websockets==12.0
     # via sphinx-autobuild
-werkzeug==3.1.8
+werkzeug==3.1.9
     # via -r requirements/dev-requirements.in
 
 # The following packages are considered to be unsafe in a requirements file:
