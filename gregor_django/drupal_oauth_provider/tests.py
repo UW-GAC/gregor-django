@@ -82,6 +82,7 @@ USER_INFO_RESP_JSON = {
     "email_verified": "True",
     "sub": "20122",
 }
+
 EXISTING_USER_RESP_JSON = {
     "name": "existinguser",
     "preferred_username": "existinguser",
@@ -89,6 +90,8 @@ EXISTING_USER_RESP_JSON = {
     "email_verified": "True",
     "sub": "99999",
 }
+
+DEBUG_INFO_RESP_JSON = {"roles": []}
 
 
 def sign_id_token(payload):
@@ -135,6 +138,7 @@ class CustomProviderLoginTest(TestCase):
             "username": "testuser",
             "verified": True,
         }
+        self.adapter = CustomAdapter(RequestFactory().get("/fake-url/"))
 
     def get_id_token(self):
         app = get_adapter().get_app(request=None, provider=CustomProvider.id)
@@ -165,11 +169,8 @@ class CustomProviderLoginTest(TestCase):
     def test_invalid_public_key(self):
         """Test invalid key formatting"""
         responses.add(responses.GET, CustomAdapter.public_key_url, json=INVALID_KEY_RESP_JSON, status=200)
-        rf = RequestFactory()
-        request = rf.get("/fake-url/", HTTP_HOST="testserver")
-        adapter = CustomAdapter(request)
 
-        pub_key = adapter.get_public_key(headers={"HTTP_HOST": "foo"})
+        pub_key = self.adapter.get_public_key(headers={"HTTP_HOST": "foo"})
         self.assertEqual(pub_key, None)
 
     @responses.activate(assert_all_requests_are_fired=True)
@@ -194,6 +195,8 @@ class CustomProviderLoginTest(TestCase):
         responses.add(responses.POST, CustomAdapter.access_token_url, json=self.get_login_response_json(), status=200)
         responses.add(responses.GET, CustomAdapter.public_key_url, json=KEY_SERVER_RESP_JSON, status=200)
         responses.add(responses.GET, CustomAdapter.profile_url, json=USER_INFO_RESP_JSON, status=200)
+        responses.add(responses.GET, CustomAdapter.debug_url, json=DEBUG_INFO_RESP_JSON, status=200)
+
         callback_response = self.client.get(
             callback_url,
             {
@@ -241,6 +244,8 @@ class CustomProviderLoginTest(TestCase):
         responses.add(responses.POST, CustomAdapter.access_token_url, json=self.get_login_response_json(), status=200)
         responses.add(responses.GET, CustomAdapter.public_key_url, json=KEY_SERVER_RESP_JSON, status=200)
         responses.add(responses.GET, CustomAdapter.profile_url, json=EXISTING_USER_RESP_JSON, status=200)
+        responses.add(responses.GET, CustomAdapter.debug_url, json=DEBUG_INFO_RESP_JSON, status=200)
+
         callback_response = self.client.get(
             callback_url,
             {
@@ -320,13 +325,11 @@ class CustomProviderLoginTest(TestCase):
 
     def test_invalid_id_token_raises_oauth2_error(self):
         """Test that a PyJWTError is converted to OAuth2Error."""
-        request = RequestFactory().get("/fake-url/", HTTP_HOST="testserver")
-        adapter = CustomAdapter(request)
 
         id_token = Mock(token=self.get_id_token())
 
         with (
-            patch.object(adapter, "get_public_key", return_value="mock-public-key"),
+            patch.object(self.adapter, "get_public_key", return_value="mock-public-key"),
             patch.object(
                 jwt,
                 "decode",
@@ -334,12 +337,32 @@ class CustomProviderLoginTest(TestCase):
             ),
             self.assertRaisesRegex(OAuth2Error, "Invalid id_token") as context,
         ):
-            adapter.get_scopes_from_token(
+            self.adapter.get_scopes_from_token(
                 id_token=id_token,
                 headers={"HTTP_HOST": "testserver"},
             )
 
         self.assertIsInstance(context.exception.__cause__, jwt.PyJWTError)
+
+    def test_adapter_debug_roles_as_list(self):
+        result = self.adapter.get_roles_from_debug_endpoint({"roles": ["role_a", "role_b"]})
+        self.assertEqual(result, ["role_a", "role_b"])
+
+    def test_adapter_debug_roles_as_dict(self):
+        result = self.adapter.get_roles_from_debug_endpoint({"roles": {"1": "role_a", "2": "role_b"}})
+        self.assertEqual(result, ["role_a", "role_b"])
+
+    def test_adapter_debug_roles_empty_list(self):
+        self.assertEqual(self.adapter.get_roles_from_debug_endpoint({"roles": []}), [])
+
+    def test_adapter_debug_roles_empty_dict(self):
+        self.assertEqual(self.adapter.get_roles_from_debug_endpoint({"roles": {}}), [])
+
+    def test_adapter_debug_roles_none(self):
+        self.assertEqual(self.adapter.get_roles_from_debug_endpoint({"roles": None}), [])
+
+    def test_adapter_debug_roles_missing(self):
+        self.assertEqual(self.adapter.get_roles_from_debug_endpoint({}), [])
 
 
 class TestProviderConfig(TestCase):
