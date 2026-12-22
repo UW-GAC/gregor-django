@@ -68,7 +68,7 @@ docutils==0.22.4
     # via sphinx
 executing==2.0.1
     # via stack-data
-filelock==4.2.1
+filelock==4.3.0
     # via
     #   python-discovery
     #   virtualenv
