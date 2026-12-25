@@ -57,7 +57,7 @@ pluggy==1.5.0
     #   pytest
     #   pytest-cov
     #   pytest-xdist
-pygments==2.21.0
+pygments==2.21.1
     # via
     #   -r requirements/test-requirements.in
     #   pytest
